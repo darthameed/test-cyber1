@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Cyberbezpieczeństwa (Poziom Zaawansowany)</title>
+    <!-- Ładowanie Tailwind CSS dla stylizacji -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Dostosowanie dla lepszej estetyki i czytelności */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7fafc; /* Lekko szare tło */
+        }
+        .container {
+            max-width: 800px;
+        }
+        .option-button {
+            transition: all 0.2s;
+            text-align: left;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            background-color: white;
+            border: 1px solid #e2e8f0;
+        }
+        .option-button:hover:not(.selected) {
+            background-color: #edf2f7;
+            border-color: #cbd5e0;
+        }
+        .selected {
+            border: 2px solid #38a169; /* Zielona ramka dla wybranej odpowiedzi */
+            background-color: #f0fff4; /* Jasnozielone tło */
+        }
+        .correct-answer {
+            background-color: #38a169;
+            color: white;
+            border-color: #276749;
+        }
+        .incorrect-answer {
+            background-color: #e53e3e;
+            color: white;
+            border-color: #9b2c2c;
+        }
+        .pulse-animation {
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(56, 161, 105, 0.7);
+            }
+            50% {
+                box-shadow: 0 0 0 10px rgba(56, 161, 105, 0);
+            }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div id="quiz-container" class="container mx-auto bg-white p-6 md:p-10 rounded-xl shadow-2xl">
+        <h1 class="text-3xl font-extrabold text-center text-gray-800 mb-6 border-b-2 pb-2">
+            Test Cyberbezpieczeństwa (Poziom Zaawansowany)
+        </h1>
+        <p class="text-center text-gray-600 mb-8">Odpowiedz na 15 pytań o podwyższonym stopniu trudności, osadzonych w realnych sytuacjach młodzieży.</p>
+
+        <div id="quiz-content">
+            <!-- Pytania i opcje będą ładowane tutaj przez JavaScript -->
+        </div>
+        
+        <div id="navigation-controls" class="mt-8 flex justify-between">
+            <button id="prev-btn" class="bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-6 rounded-lg transition duration-200 shadow-md hidden" onclick="prevQuestion()">
+                &larr; Poprzednie
+            </button>
+            <div class="text-gray-500 font-medium py-2 px-4 rounded-lg" id="question-counter"></div>
+            <button id="next-btn" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg transition duration-200 shadow-md hidden" onclick="nextQuestion()">
+                Następne &rarr;
+            </button>
+            <button id="submit-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-8 rounded-lg transition duration-200 shadow-xl pulse-animation hidden" onclick="submitQuiz()">
+                Zakończ Test
+            </button>
+        </div>
+
+        <div id="results" class="hidden text-center mt-10 p-8 rounded-xl border-4 border-dashed border-gray-300">
+            <!-- Wyniki będą ładowane tutaj -->
+        </div>
+
+    </div>
+
+    <script>
+        // Definicja pytań i odpowiedzi (15 pytań)
+        const quizQuestions = [
+            {
+                question: "1. Phishing ukierunkowany (Spear Phishing): Otrzymujesz SMS-a z linkiem do 'pilnej dopłaty 1 zł' za paczkę od kuriera, którego się spodziewasz. Jak powinieneś zareagować, mając na uwadze zaawansowane ataki?",
+                options: [
+                    "A. Kliknąć w link, jeśli kwota jest niska (1 zł), ponieważ jest to prawdopodobnie błąd w systemie.",
+                    "B. Natychmiast zignorować, ponieważ każda pilna prośba o dopłatę w SMS-ie to phishing.",
+                    "C. Skopiować numer przesyłki, wejść na oficjalną stronę przewoźnika i tam zweryfikować status oraz konieczność dopłaty, omijając link z SMS-a.",
+                    "D. Zadzwoń na infolinię firmy, która dostarcza paczkę, używając numeru z SMS-a."
+                ],
+                correctAnswerIndex: 2,
+            },
+            {
+                question: "2. Social Engineering / Vishing: Dzwoni do Ciebie osoba podająca się za pracownika banku i mówi, że Twoje konto jest atakowane, prosząc o zainstalowanie 'specjalnej aplikacji do ochrony' lub podyktowanie kodu BLIK. Jak powinieneś postąpić?",
+                options: [
+                    "A. Podyktować kod BLIK, bo to jedyny sposób, by 'zatrzymać' atak, zgodnie z instrukcją pracownika banku.",
+                    "B. Potwierdzić swoje dane, aby bank mógł Cię zweryfikować, a następnie rozłączyć się.",
+                    "C. Natychmiast się rozłączyć, zadzwonić na oficjalną infolinię banku (numer z ich strony internetowej lub karty), aby zweryfikować sytuację.",
+                    "D. Zainstalować aplikację, ponieważ tylko pracownicy banku mają dostęp do takich narzędzi zabezpieczających."
+                ],
+                correctAnswerIndex: 2,
+            },
+            {
+                question: "3. Uwierzytelnianie dwuskładnikowe (2FA): Korzystasz z 2FA opartego na kodach SMS. Jaka jest jego największa wada bezpieczeństwa, która może doprowadzić do przejęcia konta (SIM-swap)?",
+                options: [
+                    "A. Opóźnienie w dostarczeniu kodu, co jest tylko problemem wygody.",
+                    "B. Kody SMS są łatwe do przechwycenia przez złośliwe oprogramowanie na telefonie.",
+                    "C. Kody SMS są podatne na atak SIM-swap, gdzie przestępca przenosi numer telefonu ofiary na inną kartę SIM, uzyskując dostęp do kodów weryfikacyjnych.",
+                    "D. Aplikacja 2FA na innym urządzeniu jest zawsze mniej bezpieczna niż kody na telefonie."
+                ],
+                correctAnswerIndex: 2,
+            },
+            {
+                question: "4. Udostępnianie wizerunku: Znajomi proszą Cię o opublikowanie ich zdjęcia w stroju kąpielowym na Twoim profilu, ponieważ ich konto jest zablokowane. Jaka zasada bezpieczeństwa i odpowiedzialności powinna być Twoim priorytetem?",
+                options: [
+                    "A. Sprawdzić, czy zdjęcie nie jest naruszeniem zasad platformy, a następnie je opublikować.",
+                    "B. Przestrzegać zasady 'Nie publikuj niczego, czego nie opublikowałbyś na swoim koncie' i odmówić, by chronić wizerunek i reputację znajomego oraz swoją.",
+                    "C. Zgodzić się, ale tylko na 24-godzinnym 'Story', które szybko zniknie.",
+                    "D. Opublikować i usunąć zdjęcie zaraz po odblokowaniu konta znajomego."
+                ],
+                correctAnswerIndex: 1,
+            },
+            {
+                question: "5. Ransomware: Jaka jest najbardziej efektywna strategia obrony przed atakiem szyfrującym typu Ransomware dla przeciętnego użytkownika?",
+                options: [
+                    "A. Płacenie okupu natychmiast po zaszyfrowaniu plików, aby odzyskać dane.",
+                    "B. Zawsze trzymanie ważnych plików na pulpicie, aby były łatwo dostępne.",
+                    "C. Regularne tworzenie kopii zapasowych (backupów) ważnych danych na zewnętrznym nośniku, który jest odłączany od komputera po zakończeniu synchronizacji.",
+                    "D. Posiadanie najnowszego procesora i dużej ilości pamięci RAM."
+                ],
+                correctAnswerIndex: 2,
+            },
+            {
+                question: "6. Typosquatting/Phishing w grach: Podczas logowania się do platformy gamingowej zauważasz literówkę w adresie URL (np. `steemcommunitty.com` zamiast `steamcommunity.com`). Jaki jest mechanizm działania tego zagrożenia?",
+                options: [
+                    "A. To jest tylko błąd pisowni w systemie DNS, można się bezpiecznie logować.",
+                    "B. Jest to forma ataku, gdzie przestępcy tworzą fałszywą stronę łudząco podobną do oryginału, aby ukraść dane logowania wpisane przez użytkownika.",
+                    "C. Adres z błędem prowadzi do oficjalnej strony, ale wyświetla reklamy.",
+                    "D. Jest to wirus typu Ransomware, który szyfruje dane w tle."
+                ],
+                correctAnswerIndex: 1,
+            },
+            {
+                question: "7. VPN: Jaki jest główny błąd bezpieczeństwa popełniany przez uczniów korzystających z darmowych, niezaufanych usług VPN?",
+                options: [
+                    "A. Wolne łącze, co jest jedynie wadą wydajności.",
+                    "B. Szyfrowanie jest na tyle słabe, że dane są widoczne dla dostawcy usługi internetowej.",
+                    "C. Taki VPN może nie szyfrować danych wcale, a zamiast tego zbierać i sprzedawać dane przeglądania użytkownika, łamiąc jego prywatność.",
+                    "D. Taki VPN automatycznie włącza udostępnianie plików w sieci lokalnej."
+                ],
+                correctAnswerIndex: 2,
+            },
+            {
+                question: "8. Social Engineering / Pretexting: Osoba poznana na popularnej grze online lub platformie do współpracy projektowej prosi Cię o podanie 'kilku cyfr z karty bankowej' w celu weryfikacji tożsamości. Jak powinieneś to zinterpretować?",
+                options: [
+                    "A. Zgodzić się, ale tylko na podanie pierwszych sześciu cyfr, bo nie są tajne.",
+                    "B. To jest próba pretextingu (udawania), której celem jest kradzież tożsamości lub pieniędzy; żadna osoba ani aplikacja nie ma prawa żądać takich danych.",
+                    "C. Poprosić o numer telefonu w celu weryfikacji, zanim podasz numer karty.",
+                    "D. Zablokować tę osobę, bo to na pewno bot, a nie oszust."
+                ],
+                correctAnswerIndex: 1,
+            },
+            {
+                question: "9. Bezpieczeństwo kont: Twoje hasło wyciekło w wyniku ataku na dużą platformę e-commerce. Jakie jest Twoje priorytetowe działanie?",
+                options: [
+                    "A. Zmienić hasło tylko na tej platformie, której dotyczył wyciek.",
+                    "B. Poczekać, aż platforma powiadomi Cię o konieczności zmiany hasła.",
+                    "C. Natychmiast zmienić hasło na wszystkich kontach, na których używałeś tego samego hasła i aktywować 2FA na najważniejszych z nich.",
+                    "D. Skasować swoje konto e-mail, by uniemożliwić dalsze ataki."
+                ],
+                correctAnswerIndex: 2,
+            },
+            {
+                question: "10. Ataki na sprzęt: Korzystasz z laptopa w szkolnej pracowni i zostawiasz go na 5 minut bez nadzoru. Jakie jest najszybsze i najskuteczniejsze zabezpieczenie w tej sytuacji?",
+                options: [
+                    "A. Zalogowanie się na inne konto użytkownika.",
+                    "B. Wyłączenie Wi-Fi, by uniemożliwić włamanie z sieci.",
+                    "C. Zablokowanie ekranu komputera (np. Win+L lub Ctrl+Cmd+Q), aby uniemożliwić dostęp do Twoich sesji i danych.",
+                    "D. Schowanie ekranu do obudowy i zamknięcie laptopa."
+                ],
+                correctAnswerIndex: 2,
+            },
+            {
+                question: "11. Udostępnianie: Jakie są konsekwencje 'oversharing' (nadmiernego udostępniania) w mediach społecznościowych dla Twojej prywatności i bezpieczeństwa w przyszłości?",
+                options: [
+                    "A. Jedyną konsekwencją jest mniejsza liczba znajomych na liście.",
+                    "B. Ułatwienie cyberprzestępcom tworzenia fałszywych tożsamości, przeprowadzania ataków phishingowych oraz tworzenia profilu do inżynierii społecznej (np. zgadywanie pytań bezpieczeństwa).",
+                    "C. Utrata gwarancji na telefon, bo zbyt wiele danych jest publicznych.",
+                    "D. Konieczność częstszego zmieniania hasła w przyszłości."
+                ],
+                correctAnswerIndex: 1,
+            },
+            {
+                question: "12. Phishing na BLIK: Oszust na portalu aukcyjnym prosi Cię o podanie 6-cyfrowego kodu BLIK oraz 'zatwierdzenie go w aplikacji' w celu 'otrzymania' płatności. Jak powinieneś zareagować?",
+                options: [
+                    "A. Podać kod, bo to standardowa procedura odbioru płatności BLIK.",
+                    "B. Odmówić, ponieważ kod BLIK jest zawsze do inicjowania wypłaty lub płatności, a nigdy do 'odbioru' pieniędzy.",
+                    "C. Podać kod, ale nie zatwierdzać go w aplikacji bankowej.",
+                    "D. Poinformować bank, że oszust podał Ci kod do wypłaty pieniędzy."
+                ],
+                correctAnswerIndex: 1,
+            },
+            {
+                question: "13. Polityka użycia urządzeń prywatnych (BYOD / Shadow IT): W szkole korzystasz z własnego laptopa i instalujesz na nim oprogramowanie, którego nie zatwierdziła administracja. Jakie ryzyko to stwarza dla szkolnej sieci?",
+                options: [
+                    "A. Stwarza ryzyko tylko dla Twojego laptopa, ponieważ jest odizolowany od sieci szkolnej.",
+                    "B. Stwarza ryzyko 'Shadow IT', wprowadzając luki bezpieczeństwa lub nieznane złośliwe oprogramowanie, które może zarazić całą sieć szkolną.",
+                    "C. Ryzyko dotyczy tylko naruszenia praw autorskich, a nie bezpieczeństwa.",
+                    "D. Ryzyko polega tylko na spowolnieniu połączenia Wi-Fi przez niezoptymalizowaną aplikację."
+                ],
+                correctAnswerIndex: 1,
+            },
+            {
+                question: "14. Aplikacje mobilne: Zauważasz, że aplikacja kalkulatora prosi o uprawnienia do 'odczytu Twoich wiadomości SMS'. Jaka jest Twoja natychmiastowa reakcja?",
+                options: [
+                    "A. Przyjąć, że jest to konieczne dla 'ulepszania usług' i zainstalować aplikację.",
+                    "B. Natychmiast odrzucić prośbę o to uprawnienie i odinstalować aplikację, ponieważ jest to przykład żądania nieuzasadnionego uprawnienia (Excessive Privilege).",
+                    "C. Zezwolić tylko, jeśli aplikacja ma wysokie oceny w sklepie.",
+                    "D. Zmienić ustawienia prywatności w telefonie, aby to ukryć."
+                ],
+                correctAnswerIndex: 1,
+            },
+            {
+                question: "15. Prywatność: Co to jest 'cyfrowy ślad' (Digital Footprint) i dlaczego jest istotny dla Twojej przyszłości zawodowej?",
+                options: [
+                    "A. Jest to skrócona nazwa dla historii przeglądania na jednym urządzeniu.",
+                    "B. To suma wszystkich Twoich aktywności, danych i interakcji w sieci, które pozostają nawet po usunięciu konta, a mogą być analizowane przez rekruterów i uczelnie.",
+                    "C. To tylko informacja o Twojej lokalizacji na platformach społecznościowych.",
+                    "D. To nazwa dla wszystkich plików tymczasowych (cache) na Twoim komputerze."
+                ],
+                correctAnswerIndex: 1,
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(quizQuestions.length).fill(null);
+        let quizCompleted = false;
+
+        const quizContent = document.getElementById('quiz-content');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const resultsDiv = document.getElementById('results');
+        const counterDiv = document.getElementById('question-counter');
+
+        function renderQuestion() {
+            if (quizCompleted) return;
+
+            const q = quizQuestions[currentQuestionIndex];
+            
+            // Render the question and options
+            quizContent.innerHTML = `
+                <div class="question-card bg-gray-50 p-6 rounded-xl shadow-lg mb-6">
+                    <h2 class="text-xl font-semibold mb-6 text-gray-700">${q.question}</h2>
+                    <div id="options-container">
+                        ${q.options.map((option, index) => `
+                            <button 
+                                class="option-button flex items-center ${userAnswers[currentQuestionIndex] === index ? 'selected' : ''}" 
+                                data-index="${index}" 
+                                onclick="selectAnswer(${index})"
+                            >
+                                <span class="font-bold mr-3 text-green-600">${String.fromCharCode(65 + index)}.</span>
+                                <span>${option}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            // Update navigation
+            counterDiv.textContent = `Pytanie ${currentQuestionIndex + 1} z ${quizQuestions.length}`;
+            prevBtn.classList.toggle('hidden', currentQuestionIndex === 0);
+            nextBtn.classList.toggle('hidden', currentQuestionIndex === quizQuestions.length - 1);
+            submitBtn.classList.toggle('hidden', currentQuestionIndex !== quizQuestions.length - 1);
+
+            // Hide/Show next button based on selection for better flow
+            const hasAnswered = userAnswers[currentQuestionIndex] !== null;
+            if (currentQuestionIndex < quizQuestions.length - 1) {
+                nextBtn.disabled = !hasAnswered;
+                nextBtn.classList.toggle('bg-gray-400', !hasAnswered);
+                nextBtn.classList.toggle('hover:bg-green-700', hasAnswered);
+                nextBtn.classList.toggle('bg-green-600', hasAnswered);
+            } else {
+                 submitBtn.disabled = !hasAnswered;
+                 submitBtn.classList.toggle('bg-gray-400', !hasAnswered);
+                 submitBtn.classList.toggle('hover:bg-blue-700', hasAnswered);
+                 submitBtn.classList.toggle('bg-blue-600', hasAnswered);
+            }
+        }
+
+        function selectAnswer(index) {
+            userAnswers[currentQuestionIndex] = index;
+            renderQuestion(); // Re-render to highlight selection
+
+            // Enable navigation buttons after selection
+            if (currentQuestionIndex < quizQuestions.length - 1) {
+                nextBtn.disabled = false;
+                nextBtn.classList.remove('bg-gray-400');
+                nextBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+            } else {
+                 submitBtn.disabled = false;
+                 submitBtn.classList.remove('bg-gray-400');
+                 submitBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < quizQuestions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        }
+
+        function submitQuiz() {
+            if (quizCompleted) return;
+
+            // Check if all questions are answered
+            const unanswered = userAnswers.filter(answer => answer === null).length;
+            if (unanswered > 0) {
+                 const messageBox = document.createElement('div');
+                 messageBox.className = 'fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center p-4 z-50';
+                 messageBox.innerHTML = `
+                     <div class="bg-white p-6 rounded-lg shadow-2xl max-w-sm text-center">
+                         <h3 class="text-xl font-bold text-red-600 mb-3">Uwaga!</h3>
+                         <p class="mb-4">Musisz odpowiedzieć na wszystkie pytania, aby zakończyć test. Pozostało ${unanswered} pytań bez odpowiedzi.</p>
+                         <button class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded" onclick="this.parentNode.parentNode.remove()">OK</button>
+                     </div>
+                 `;
+                 document.body.appendChild(messageBox);
+                 return;
+            }
+
+            quizCompleted = true;
+            let score = 0;
+            quizQuestions.forEach((q, index) => {
+                if (userAnswers[index] === q.correctAnswerIndex) {
+                    score++;
+                }
+            });
+
+            // Determine the assessment (Skala oceniona na 15 pytań)
+            let assessmentTitle = "";
+            let assessmentText = "";
+            let colorClass = "";
+
+            if (score >= 13) {
+                assessmentTitle = "Cyber Ekspert (Poziom Szkolny)!";
+                assessmentText = "Gratulacje! Twoja zaawansowana wiedza wykracza poza podstawy. Potrafisz rozpoznać oszustwa BLIK, zaawansowany phishing i rozumiesz niuanse bezpieczeństwa w mediach społecznościowych. Jesteś bardzo świadomym użytkownikiem sieci.";
+                colorClass = "text-green-600 border-green-600";
+            } else if (score >= 10) {
+                assessmentTitle = "Wysoka Świadomość!";
+                assessmentText = "Masz solidne, zaawansowane podstawy bezpieczeństwa. Wiesz, co to MitM, dlaczego VPN jest ważny i jak ustrzec się przed skomplikowanymi atakami. Świetny wynik, ale warto doszkolić się w lukach.";
+                colorClass = "text-blue-600 border-blue-600";
+            } else if (score >= 7) {
+                assessmentTitle = "Średnia Świadomość, kluczowe luki.";
+                assessmentText = "Znasz podstawowe pojęcia, ale brak Ci szczegółowej wiedzy, aby odróżnić np. Spear Phishing od oszustw BLIK, co może Cię narazić na celowane ataki. Wymagana jest dalsza edukacja w zakresie niuansów cyberzagrożeń.";
+                colorClass = "text-yellow-600 border-yellow-600";
+            } else {
+                assessmentTitle = "Niski Poziom Świadomości Zaawansowanej.";
+                assessmentText = "Twój wynik wskazuje na luki w wiedzy o zaawansowanych technikach ataku i obrony. Jesteś wrażliwy na ataki oparte na inżynierii społecznej. Koniecznie pogłębij wiedzę na temat mechanizmów bezpieczeństwa.";
+                colorClass = "text-red-600 border-red-600";
+            }
+            
+            // Display results
+            resultsDiv.innerHTML = `
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Wyniki Testu</h2>
+                <div class="p-6 inline-block rounded-full bg-gray-100 mb-6">
+                    <p class="text-5xl font-extrabold ${colorClass}">
+                        ${score} / ${quizQuestions.length}
+                    </p>
+                </div>
+                <h3 class="text-2xl font-bold ${colorClass} mb-4">${assessmentTitle}</h3>
+                <p class="text-lg text-gray-700 mb-8">${assessmentText}</p>
+                
+                <h4 class="text-xl font-semibold text-gray-800 mb-4 border-t pt-4">Przegląd Odpowiedzi:</h4>
+                <div id="answer-review" class="text-left space-y-4">
+                    <!-- Detale odpowiedzi zostaną dodane przez pętlę -->
+                </div>
+                <button class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded-lg mt-8 shadow-md" onclick="window.location.reload()">
+                    Rozpocznij Test Ponownie
+                </button>
+            `;
+
+            const answerReview = document.getElementById('answer-review');
+            
+            // Generate review details
+            quizQuestions.forEach((q, index) => {
+                const isCorrect = userAnswers[index] === q.correctAnswerIndex;
+                const userChoiceText = q.options[userAnswers[index]];
+                const correctChoiceText = q.options[q.correctAnswerIndex];
+
+                const reviewItem = document.createElement('div');
+                reviewItem.className = `p-4 rounded-lg shadow-sm ${isCorrect ? 'bg-green-50 border border-green-300' : 'bg-red-50 border border-red-300'}`;
+                
+                reviewItem.innerHTML = `
+                    <p class="font-semibold text-gray-800">${q.question}</p>
+                    <p class="text-sm mt-1">
+                        Twoja odpowiedź: <span class="font-bold ${isCorrect ? 'text-green-600' : 'text-red-600'}">${userChoiceText}</span>
+                        ${isCorrect ? '' : `<br>Prawidłowa odpowiedź: <span class="font-bold text-green-600">${correctChoiceText}</span>`}
+                    </p>
+                `;
+                answerReview.appendChild(reviewItem);
+            });
+
+
+            // Hide quiz controls and show results
+            document.getElementById('navigation-controls').classList.add('hidden');
+            quizContent.classList.add('hidden');
+            resultsDiv.classList.remove('hidden');
+        }
+
+        // Initialize the quiz on page load
+        window.onload = function() {
+            renderQuestion();
+        }
+    </script>
+
+</body>
+</html>
